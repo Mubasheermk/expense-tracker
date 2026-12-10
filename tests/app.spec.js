@@ -530,4 +530,32 @@ test.describe("Spendly", () => {
     await expect(page.locator(".safe.muted-safe")).toContainText("total monthly budget");
     noErrors(errors);
   });
+
+  /* ---------------- Saved views ---------------- */
+  test("saved views store filters and reapply them in one click", async ({ page }) => {
+    const errors = await openApp(page);
+    await page.selectOption("#catFilter", "Food");
+    await page.selectOption("#dateRange", "this-month");
+    page.once("dialog", d => d.accept("Food this month"));
+    await page.selectOption("#viewSel", "__save");
+    await sawToast(page, "Saved view");
+    await expect.poll(async () => ((await store(page))["users/u1/settings/views"] || {}).views)
+      .toEqual([{ name:"Food this month", q:"", cat:"Food", range:"this-month", from:"", to:"" }]);
+    // Clear, then reopen the view
+    await page.click("#clearFilters");
+    await expect(page.locator("#catFilter")).toHaveValue("");
+    await page.selectOption("#viewSel", { label:"Food this month" });
+    await expect(page.locator("#catFilter")).toHaveValue("Food");
+    await expect(page.locator("#dateRange")).toHaveValue("this-month");
+    await expect(page.locator("#listSummary")).toContainText("Showing");
+    // Delete it
+    page.once("dialog", d => d.accept());
+    await page.selectOption("#viewSel", "__del");
+    await expect.poll(async () => (await store(page))["users/u1/settings/views"].views).toEqual([]);
+    // Saving with no filters explains what to do
+    await page.click("#clearFilters");
+    await page.selectOption("#viewSel", "__save");
+    await sawToast(page, "Set a search");
+    noErrors(errors);
+  });
 });

@@ -69,6 +69,7 @@ const HELP = {
     "‹ › change the month"]],
   transactions: ["Transactions", "All your expenses and income, newest first.", [
     "Search text or <i>#tag</i>, and filter by category or date range",
+    "<i>⭐ Views</i> saves the current filters under a name so you can reopen them in one click",
     "✏️ edits, 🗑️ deletes; <i>☑ Select</i> edits many at once",
     "<i>🪄 Rules</i> file transactions into categories automatically",
     "<i>Import</i> a bank or card statement (CSV/Excel)",
