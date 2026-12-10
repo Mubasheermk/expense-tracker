@@ -45,6 +45,7 @@
     <div class="hdr-right">
       <button class="theme-btn" id="tipShow" type="button" title="Show today's saving tip" aria-label="Show today's saving tip" hidden>💡</button>
       <button class="plan-btn" id="planBtn" type="button" hidden>⭐ Upgrade</button>
+      <button class="theme-btn" id="adminBtn" type="button" hidden title="Admin: totals across all users" aria-label="Admin view">🛡️</button>
       <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
       <div class="status"><span class="dot" id="dbDot"></span><span id="dbStatus">Connecting to Firebase…</span></div>
       <div class="user"><img id="userPhoto" alt="" referrerpolicy="no-referrer" /><span id="userName"></span></div>
@@ -346,6 +347,20 @@
     <div id="proBody"></div>
   </div>
 </div>
+<!-- Admin view (admin account only) -->
+<div class="modal" id="adminModal" hidden>
+  <div class="modal-card wide" style="max-width:760px">
+    <div class="card-head">
+      <h2>🛡️ Admin <span class="sub-h">· all users</span></h2>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="mini-btn" id="adminRefresh">↻ Refresh</button>
+        <button type="button" class="x-btn" id="adminClose" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div id="adminBody"></div>
+  </div>
+</div>
+
 <!-- Keyboard shortcuts (press ?) -->
 <div class="kbd-help" id="kbdHelp" hidden role="dialog" aria-label="Keyboard shortcuts"></div>
 
@@ -576,6 +591,7 @@
 <script src="js/export.js"></script>
 <script src="js/review.js"></script>
 <script src="js/billing.js"></script>
+<script src="js/admin.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
