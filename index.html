@@ -82,6 +82,11 @@
         <button type="button" data-type="income">💵 Income</button>
       </div>
     </div>
+    <div class="qk">
+      <input id="qText" type="text" autocomplete="off" enterkeyhint="done" aria-label="Type a transaction"
+        placeholder="⚡ Type it: 12.50 coffee starbucks yesterday #work" maxlength="160" />
+      <div class="qk-preview" id="qPreview" aria-live="polite"></div>
+    </div>
     <form id="expForm" autocomplete="off">
       <div class="qgrid">
         <div class="row q-desc">
@@ -340,6 +345,8 @@
     <div id="proBody"></div>
   </div>
 </div>
+<!-- Keyboard shortcuts (press ?) -->
+<div class="kbd-help" id="kbdHelp" hidden role="dialog" aria-label="Keyboard shortcuts"></div>
 
 <!-- Reminders -->
 <div class="modal" id="remindModal" hidden>
@@ -561,6 +568,7 @@
 <script src="js/backup.js"></script>
 <script src="js/categories.js"></script>
 <script src="js/form.js"></script>
+<script src="js/quick.js"></script>
 <script src="js/render.js"></script>
 <script src="js/export.js"></script>
 <script src="js/review.js"></script>
