@@ -20,11 +20,14 @@ js/                   App code as classic scripts that share one global scope.
   bills.js            Upcoming bills and device reminders
   rules.js            Smart category rules and bulk select
   backup.js           Full backup and restore
-  categories.js       Custom categories and budgets
+  categories.js       Custom categories, budgets, rollover and Safe to spend today
   form.js             Add / edit / delete transactions
   render.js           Money flow, calendar, cash flow, insights, stats, charts, list
   export.js           Excel / CSV / PDF export
   review.js           Year in review and its shareable image
+  quick.js            Type-it quick entry ("12.50 coffee yesterday") and keyboard shortcuts
+  views.js            Saved views (named Transactions filters)
+  admin.js            Profile heartbeat and the totals-only Admin view
   billing.js          Spendly Pro: plan checks, upgrade dialog, Paddle checkout (off unless BILLING.live or ?billing=preview)
   main.js             Period controls, help tips, dark mode, PWA setup (loaded last)
 sw.js                 Service worker (offline cache, reminder clicks). Bump CACHE when changing files
@@ -38,6 +41,8 @@ firebase.json, .firebaserc   Firebase CLI settings for deploying functions
 
 **Adding code:** put it in the file for that feature. Functions can call anything defined in any file once the page has loaded. Only code that runs immediately at load time must use things from the same or an earlier file. Shared helpers belong in `core.js`.
 
+See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for how everything fits together.
+
 ## Data model (Firestore, per user)
 
 | Path | Contents |
@@ -45,7 +50,9 @@ firebase.json, .firebaserc   Firebase CLI settings for deploying functions
 | `users/{uid}/expenses/{id}` | Transactions: `title, amount, date (YYYY-MM-DD), category, payment`, optional `type: "income"`, `note`, `tags[]`, `recurringId`. IDs `rec_{rule}_{date}` (recurring) and `imp_{hash}` (import) are deterministic to prevent duplicates |
 | `users/{uid}/recurring/{id}` | Repeat rules: `frequency, anchorDay, startDate, nextDate, active` + expense fields |
 | `users/{uid}/goals/{id}` | Savings goals: `name, icon, color, target, saved, deadline?, startDate` |
-| `users/{uid}/settings/budgets` | `{ limits: { "_total": n, "<Category>": n } }` |
+| `users/{uid}` | Profile: `since`, `lastSeen` (no name or email) |
+| `users/{uid}/settings/budgets` | `{ limits: { "_total": n, "<Category>": n }, rollover: { "<key>": "YYYY-MM" } }` |
+| `users/{uid}/settings/views` | `{ views: [{ name, q, cat, range, from, to }] }` |
 | `users/{uid}/settings/categories` | `{ custom: [{ name, icon, color }] }` |
 | `users/{uid}/settings/rules` | `{ rules: [{ match, category, type }] }` |
 | `users/{uid}/billing/status` | Pro plan, written **only** by the webhook function: `plan, status, subscriptionId, customerId, priceId, interval, renewsAt, cancelAt, env, eventAt` |
