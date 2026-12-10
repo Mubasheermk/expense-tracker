@@ -42,6 +42,10 @@
   const db = {
     enablePersistence(){ return Promise.resolve(); },
     collection(n){ return collRef(n); },
+    // Every document in any collection called `name` (e.g. users/*/expenses), like Firestore collection groups
+    collectionGroup(name){ return { get(){ const docs = Object.keys(store).filter(k => { const s = k.split('/'); return s.length % 2 === 0 && s[s.length - 2] === name; })
+      .map(k => { const s = k.split('/'); return { id: s[s.length - 1], data: () => store[k], ref: { parent: { parent: { id: s[s.length - 3] } } } }; });
+      return Promise.resolve({ size: docs.length, docs }); } }; },
     batch(){ const ops=[]; return { set(r,d){ops.push(()=>r.set(d))}, update(r,d){ops.push(()=>r.update(d))}, delete(r){ops.push(()=>r.delete())}, commit(){ ops.forEach(f=>f()); return Promise.resolve(); } }; }
   };
   const fs = () => db; fs.Timestamp = { fromDate: d => ({__tsd: d.toISOString(), toDate(){ return d; }}) };

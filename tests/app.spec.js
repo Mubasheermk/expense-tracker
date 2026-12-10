@@ -558,4 +558,38 @@ test.describe("Spendly", () => {
     await sawToast(page, "Set a search");
     noErrors(errors);
   });
+
+  /* ---------------- Admin view ---------------- */
+  test("admin view: hidden for normal users, totals only for the admin", async ({ page }) => {
+    const errors = await openApp(page);
+    await expect(page.locator("#adminBtn")).toBeHidden();
+    // Every user gets a small profile doc (start date + last visit, no name or email)
+    await expect.poll(async () => Object.keys((await store(page))["users/u1"] || {}).sort()).toEqual(["lastSeen", "since"]);
+    // A second user with some data
+    await page.evaluate(() => {
+      const st = window.__store, today = new Date(), k = d => d.toISOString().slice(0, 10);
+      st["users/u2"] = { since: k(today), lastSeen: today.toISOString() };
+      st["users/u2/expenses/a"] = { title:"Rent", amount:1000, date:k(today), category:"Bills", payment:"Card" };
+      st["users/u2/expenses/b"] = { title:"Pay", amount:3000, date:k(today), category:"Salary", payment:"Direct Deposit", type:"income" };
+      st["users/u2/billing/status"] = { plan:"pro", status:"active" };
+      ADMIN_UIDS.push("u1"); showAdminButton({ uid:"u1" });
+    });
+    await page.click("#adminBtn");
+    const body = page.locator("#adminBody");
+    await expect(body.locator(".adm-tile").first()).toContainText("Users");
+    const totals = await page.evaluate(() => {
+      const tx = Object.entries(window.__store).filter(([k]) => /^users\/[^/]+\/expenses\/[^/]+$/.test(k)).map(([, v]) => v);
+      return { n: tx.length, spent: fmt(tx.filter(t => t.type !== "income").reduce((s, t) => s + t.amount, 0)) };
+    });
+    const tile = label => body.locator(".adm-tile").filter({ has: page.locator(".adm-l", { hasText: new RegExp("^" + label + "$") }) });
+    await expect(tile("Users").locator(".adm-v")).toHaveText("2");
+    await expect(tile("Transactions").locator(".adm-v")).toHaveText(totals.n.toLocaleString());
+    await expect(tile("Spending tracked").locator(".adm-v")).toHaveText(totals.spent);
+    await expect(tile("Pro subscribers").locator(".adm-v")).toHaveText("1");
+    await expect(tile("Per user")).toContainText("2 users with data");
+    await expect(body).not.toContainText("mubbaseer");      // no names
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#adminModal")).toBeHidden();
+    noErrors(errors);
+  });
 });

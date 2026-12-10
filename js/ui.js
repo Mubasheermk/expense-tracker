@@ -76,7 +76,7 @@ function onAuthChange(user){
   if(!user){
     expensesRef = budgetRef = recurringRef = catsRef = goalsRef = rulesRef = viewsRef = null; savedViews = []; renderViews(); goals = []; userRules = []; setCategories([]); exitSelect();
     document.body.classList.add("signed-out");
-    stopBilling(); refreshPlanUI();
+    stopBilling(); refreshPlanUI(); showAdminButton(null);
     return;
   }
   document.body.classList.remove("signed-out");
@@ -95,6 +95,7 @@ function onAuthChange(user){
   recurringRef = userRef.collection("recurring");
   startSync();
   startBilling(user);
+  touchProfile(user); showAdminButton(user);
 }
 
 /* ---------------- Firestore: live sync ---------------- */
