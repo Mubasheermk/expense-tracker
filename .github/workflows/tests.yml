@@ -37,6 +37,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Billing function tests
+        run: cd functions && npm ci && npm test
+
       - name: Upload test report (on failure)
         if: failure()
         uses: actions/upload-artifact@v4

@@ -314,4 +314,119 @@ test.describe("Spendly", () => {
     expect(await theme()).not.toBe(start);
     noErrors(errors);
   });
+
+  /* ---------------- Spendly Pro (billing) ---------------- */
+  test("billing is off by default: no upgrade button and every feature works", async ({ page }) => {
+    const errors = await openApp(page);
+    await expect(page.locator("#planBtn")).toBeHidden();
+    await expect(page.locator(".pro-tag").first()).toBeHidden();
+    await page.click("#importBtn");
+    await expect(page.locator("#importModal")).toBeVisible();
+    await expect(page.locator("#proModal")).toBeHidden();
+    noErrors(errors);
+  });
+
+  // Open the app in billing preview mode (?billing=preview), as a free user unless a status doc is seeded
+  async function openPreview(page, status){
+    await page.addInitScript(() => localStorage.setItem("spendly.billingPreview", "1"));
+    if(status) await page.addInitScript(s => { const t = setInterval(() => { if(window.__store){ window.__store["users/u1/billing/status"] = s; clearInterval(t); } }, 1); }, status);
+    return openApp(page);
+  }
+
+  test("free plan: Pro features open the upgrade dialog @phone", async ({ page }) => {
+    const errors = await openPreview(page);
+    await expect(page.locator("#planBtn")).toHaveText("⭐ Upgrade");
+    await expect(page.locator("#importBtn .pro-tag")).toBeVisible();
+    // Import
+    await page.click("#importBtn");
+    await expect(page.locator("#proModal")).toBeVisible();
+    await expect(page.locator("#importModal")).toBeHidden();
+    await expect(page.locator("#proBody .pro-list li.hit")).toContainText("Bank statement import");
+    await expect(page.locator("#proBuy")).toBeDisabled();   // no Paddle keys configured in the repo yet
+    await page.click("#proClose");
+    // Money flow is locked, with a button that opens the dialog
+    await expect(page.locator("#sankey .pro-lock")).toBeVisible();
+    await page.click("#sankey [data-upgrade]");
+    await expect(page.locator("#proBody .pro-list li.hit")).toContainText("Money flow");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#proModal")).toBeHidden();
+    // A second goal (seed already has two)
+    await page.click("#newGoalBtn");
+    await expect(page.locator("#proBody .pro-list li.hit")).toContainText("savings goals");
+    await expect(page.locator("#goalModal")).toBeHidden();
+    noErrors(errors);
+  });
+
+  test("free plan: PDF, rules and year-in-review image are Pro; CSV stays free", async ({ page }) => {
+    const errors = await openPreview(page);
+    await page.click("#exportBtn");
+    await page.click('#exportMenu [data-fmt="pdf"]');
+    await expect(page.locator("#proBody .pro-list li.hit")).toContainText("PDF reports");
+    await page.click("#proClose");
+    await page.click("#exportBtn");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.click('#exportMenu [data-fmt="csv"]')]);
+    expect(dl.suggestedFilename()).toMatch(/\.csv$/);
+    await page.click("#rulesBtn");
+    await expect(page.locator("#proBody .pro-list li.hit")).toContainText("Smart category rules");
+    await page.click("#proClose");
+    await page.click("#reviewBtn");
+    await page.click("#revDownload");
+    await expect(page.locator("#proBody .pro-list li.hit")).toContainText("Year in review");
+    noErrors(errors);
+  });
+
+  test("checkout opens Paddle with the account's ID, and Pro switches on when the server confirms", async ({ page }) => {
+    // Stand-in for Paddle.js that records what the app asks for
+    await page.route(/cdn\.paddle\.com/, r => r.fulfill({ contentType:"text/javascript", body:
+      "window.__paddle={};window.Paddle={Environment:{set:e=>__paddle.env=e},Initialize:o=>__paddle.init=o,Checkout:{open:o=>__paddle.open=o}};" }));
+    const errors = await openPreview(page);
+    await page.evaluate(() => { BILLING.clientToken = "test_abc"; BILLING.prices = { monthly:"pri_m", yearly:"pri_y" }; });
+    await page.click("#planBtn");
+    await page.click('#proBody [data-int="monthly"]');
+    await page.click("#proBuy");
+    await expect.poll(() => page.evaluate(() => window.__paddle && window.__paddle.open)).toBeTruthy();
+    const p = await page.evaluate(() => window.__paddle);
+    expect(p.env).toBe("sandbox");
+    expect(p.init.token).toBe("test_abc");
+    expect(p.open.items).toEqual([{ priceId:"pri_m", quantity:1 }]);
+    expect(p.open.customData).toEqual({ uid:"u1" });
+    // Paddle reports success; the webhook then writes the status doc
+    await page.evaluate(() => window.__paddle.init.eventCallback({ name:"checkout.completed" }));
+    await sawToast(page, "activating Pro");
+    await page.evaluate(() => { window.__store["users/u1/billing/status"] = { plan:"pro", status:"active", interval:"month", renewsAt:"2099-01-01T00:00:00Z", customerId:"ctm_1", subscriptionId:"sub_1" }; window.__emit(); });
+    await sawToast(page, "Welcome to Spendly Pro");
+    await expect(page.locator("#planBtn")).toHaveText("⭐ Pro");
+    await expect(page.locator("#sankey svg")).toBeVisible();
+    noErrors(errors);
+  });
+
+  test("Pro plan: features unlocked and the dialog shows the subscription", async ({ page }) => {
+    const errors = await openPreview(page, { plan:"pro", status:"active", interval:"year", renewsAt:"2099-03-01T00:00:00Z", cancelAt:null, customerId:"ctm_1", subscriptionId:"sub_1" });
+    await expect(page.locator("#planBtn")).toHaveText("⭐ Pro");
+    await expect(page.locator("#importBtn .pro-tag")).toBeHidden();
+    await expect(page.locator("#sankey svg")).toBeVisible();
+    await page.click("#importBtn");
+    await expect(page.locator("#importModal")).toBeVisible();
+    await page.click("#impClose");
+    await page.click("#planBtn");
+    await expect(page.locator("#proBody")).toContainText("Renews on");
+    await expect(page.locator("#proManage")).toBeVisible();
+    // Cancelled subscription keeps Pro until the end date, then the server marks it free
+    await page.evaluate(() => { const s = window.__store["users/u1/billing/status"]; s.cancelAt = "2099-03-01T00:00:00Z"; window.__emit(); });
+    await expect(page.locator("#proBody")).toContainText("Cancels on");
+    await page.evaluate(() => { Object.assign(window.__store["users/u1/billing/status"], { plan:"free", status:"canceled" }); window.__emit(); });
+    await expect(page.locator("#planBtn")).toHaveText("⭐ Upgrade");
+    await expect(page.locator("#sankey .pro-lock")).toBeVisible();
+    noErrors(errors);
+  });
+
+  test("early users get Pro free until the grace date", async ({ page }) => {
+    const errors = await openPreview(page);
+    await page.evaluate(() => { billingUser.metadata = { creationTime: "Tue, 01 Jun 2021 00:00:00 GMT" }; BILLING.graceUntil = "2099-01-01"; refreshPlanUI(); });
+    await expect(page.locator("#planBtn")).toHaveText("⭐ Pro (free)");
+    await expect(page.locator("#sankey svg")).toBeVisible();
+    await page.click("#planBtn");
+    await expect(page.locator("#proBody")).toContainText("early Spendly user");
+    noErrors(errors);
+  });
 });

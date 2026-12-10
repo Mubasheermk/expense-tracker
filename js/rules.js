@@ -33,6 +33,7 @@ function pendingRuleChanges(){
 }
 const saveRules = list => rulesRef.set({ rules:list, updatedAt:TS() }).catch(err => toast("Error: " + err.message));
 function addRule(match, category, type){
+  if(!requirePro("rules")) return false;
   match = match.trim().replace(/\s+/g, " ").slice(0, 40);
   if(match.length < 2) return toast("Use at least 2 characters"), false;
   if(userRules.length >= 50) return toast("You can have up to 50 rules"), false;
@@ -41,7 +42,7 @@ function addRule(match, category, type){
 }
 function openRules(){ ruleCatOptions(); $("ruleMatch").value = ""; renderRules(); $("rulesModal").hidden = false; setTimeout(() => $("ruleMatch").focus(), 50); }
 const closeRules = () => { $("rulesModal").hidden = true; };
-$("rulesBtn").addEventListener("click", openRules);
+$("rulesBtn").addEventListener("click", () => requirePro("rules") && openRules());
 $("rulesClose").addEventListener("click", closeRules);
 $("rulesDone").addEventListener("click", closeRules);
 $("ruleType").addEventListener("change", ruleCatOptions);

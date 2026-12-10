@@ -68,12 +68,15 @@ $("googleBtn").addEventListener("click", async () => {
 });
 $("signOutBtn").addEventListener("click", () => auth.signOut());
 
-auth.onAuthStateChanged(user => {
+// Runs on sign-in / sign-out. Registered at the end of main.js, once every script has loaded,
+// so it can safely use functions from any file.
+function onAuthChange(user){
   unsubs.forEach(u => u()); unsubs = [];
   allRecords = []; expenses = []; incomes = []; budgets = {}; recurring = []; setFormType("expense"); resetForm();
   if(!user){
     expensesRef = budgetRef = recurringRef = catsRef = goalsRef = rulesRef = null; goals = []; userRules = []; setCategories([]); exitSelect();
     document.body.classList.add("signed-out");
+    stopBilling(); refreshPlanUI();
     return;
   }
   document.body.classList.remove("signed-out");
@@ -90,7 +93,8 @@ auth.onAuthStateChanged(user => {
   rulesRef     = userRef.collection("settings").doc("rules");
   recurringRef = userRef.collection("recurring");
   startSync();
-});
+  startBilling(user);
+}
 
 /* ---------------- Firestore: live sync ---------------- */
 function setStatus(){

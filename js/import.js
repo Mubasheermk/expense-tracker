@@ -66,7 +66,7 @@ function guessCategory(title, type, given){
 function openImport(){ showImpStep(1); $("impFile").value = ""; $("importModal").hidden = false; }
 function showImpStep(n){ [1,2,3,"R"].forEach(i => $("impStep" + i).hidden = i !== n); }
 const closeImport = () => { $("importModal").hidden = true; };
-$("importBtn").addEventListener("click", openImport);
+$("importBtn").addEventListener("click", () => requirePro("import") && openImport());
 $("impClose").addEventListener("click", closeImport);
 $("impDone").addEventListener("click", closeImport);
 $("impBack").addEventListener("click", () => { $("impFile").value = ""; showImpStep(1); });

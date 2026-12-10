@@ -25,11 +25,15 @@ js/                   App code as classic scripts that share one global scope.
   render.js           Money flow, calendar, cash flow, insights, stats, charts, list
   export.js           Excel / CSV / PDF export
   review.js           Year in review and its shareable image
+  billing.js          Spendly Pro: plan checks, upgrade dialog, Paddle checkout (off unless BILLING.live or ?billing=preview)
   main.js             Period controls, help tips, dark mode, PWA setup (loaded last)
 sw.js                 Service worker (offline cache, reminder clicks). Bump CACHE when changing files
 manifest.webmanifest  Install metadata; icons/ holds the app icons
 firestore.rules       Copy of the security rules published in Firebase (the console is the source of truth)
 tests/                Automated browser tests (Playwright) with a mock Firebase
+functions/            Cloud Functions (Blaze plan): Paddle webhook → users/{uid}/billing/status, and the "Manage subscription" link
+pricing.html, terms.html, privacy.html, refunds.html   Public pages Paddle requires (fill in the {{...}} placeholders)
+firebase.json, .firebaserc   Firebase CLI settings for deploying functions
 ```
 
 **Adding code:** put it in the file for that feature. Functions can call anything defined in any file once the page has loaded. Only code that runs immediately at load time must use things from the same or an earlier file. Shared helpers belong in `core.js`.
@@ -44,6 +48,17 @@ tests/                Automated browser tests (Playwright) with a mock Firebase
 | `users/{uid}/settings/budgets` | `{ limits: { "_total": n, "<Category>": n } }` |
 | `users/{uid}/settings/categories` | `{ custom: [{ name, icon, color }] }` |
 | `users/{uid}/settings/rules` | `{ rules: [{ match, category, type }] }` |
+| `users/{uid}/billing/status` | Pro plan, written **only** by the webhook function: `plan, status, subscriptionId, customerId, priceId, interval, renewsAt, cancelAt, env, eventAt` |
+| `billingCustomers/{paddleCustomerId}` | `{ uid }`, server-only lookup (no client access) |
+
+## Spendly Pro (payments)
+
+Paddle is the merchant of record (handles checkout, tax, receipts, refunds). Flow: the app opens Paddle checkout with `customData.uid` → Paddle sends a signed webhook to `paddleWebhook` → the function verifies the signature and writes `users/{uid}/billing/status` → the app sees the change and unlocks Pro.
+
+- **Off by default.** While `BILLING.live` is `false` in `js/billing.js`, everyone has every feature and no billing UI shows.
+- **Preview:** open the app with `?billing=preview` to see the paid-plan experience in your own browser only (`?billing=off` to stop).
+- **Launch:** set `BILLING.live = true`, `env: "production"` and the live client token and price IDs.
+- Function tests: `cd functions && npm ci && npm test`.
 
 ## Tests
 

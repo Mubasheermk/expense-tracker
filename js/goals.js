@@ -68,7 +68,11 @@ function openGoal(g){
   $("goalModal").hidden = false; setTimeout(() => $("gName").focus(), 50);
 }
 const closeGoal = () => { $("goalModal").hidden = true; };
-$("newGoalBtn").addEventListener("click", () => { if(goals.length >= 20) return toast("You can have up to 20 goals"); openGoal(null); });
+$("newGoalBtn").addEventListener("click", () => {
+  if(goals.length >= 20) return toast("You can have up to 20 goals");
+  if(goals.length >= BILLING.freeGoals && !requirePro("goals")) return;
+  openGoal(null);
+});
 $("goalClose").addEventListener("click", closeGoal);
 $("goalModal").addEventListener("click", e => {
   if(e.target.id === "goalModal") return closeGoal();

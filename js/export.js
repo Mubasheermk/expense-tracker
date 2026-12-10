@@ -258,6 +258,7 @@ $("exportBtn").addEventListener("click", e => {
 document.addEventListener("click", e => { if(!e.target.closest(".export")) $("exportMenu").hidden = true; });
 $("exportMenu").addEventListener("click", async e => {
   const btn = e.target.closest("button[data-fmt]"); if(!btn) return;
+  if(btn.dataset.fmt === "pdf" && !requirePro("pdf")){ $("exportMenu").hidden = true; return; }
   const rows = exportRows();
   if(!rows.length) return toast("Nothing to export for this range");
   const btns = $("exportMenu").querySelectorAll("button"); btns.forEach(b => b.disabled = true);

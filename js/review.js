@@ -147,10 +147,12 @@ async function reviewImage(){
   return { url, blob: await (await fetch(url)).blob(), name:`spendly-${reviewYear}-review.png` };
 }
 $("revDownload").addEventListener("click", async () => {
+  if(!requirePro("review")) return;
   try{ const img = await reviewImage(); download(img.blob, img.name); toast("🖼️ Image saved"); }
   catch(err){ console.error(err); toast("Couldn't create the image: " + err.message); }
 });
 $("revShare").addEventListener("click", async () => {
+  if(!requirePro("review")) return;
   try{
     const img = await reviewImage(), file = new File([img.blob], img.name, { type:"image/png" });
     if(navigator.canShare && navigator.canShare({ files:[file] })) await navigator.share({ files:[file], title:`My ${reviewYear} with Spendly` });
