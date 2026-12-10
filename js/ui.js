@@ -72,7 +72,7 @@ $("signOutBtn").addEventListener("click", () => auth.signOut());
 // so it can safely use functions from any file.
 function onAuthChange(user){
   unsubs.forEach(u => u()); unsubs = [];
-  allRecords = []; expenses = []; incomes = []; budgets = {}; recurring = []; setFormType("expense"); resetForm();
+  allRecords = []; expenses = []; incomes = []; budgets = {}; rollover = {}; recurring = []; setFormType("expense"); resetForm();
   if(!user){
     expensesRef = budgetRef = recurringRef = catsRef = goalsRef = rulesRef = null; goals = []; userRules = []; setCategories([]); exitSelect();
     document.body.classList.add("signed-out");
@@ -123,6 +123,7 @@ function startSync(){
 
   unsubs.push(budgetRef.onSnapshot(snap => {
     budgets = (snap.exists && snap.data().limits) || {};
+    rollover = (snap.exists && snap.data().rollover) || {};
     renderBudgets();
   }, err => { console.error(err); $("budgetList").innerHTML = `<div class="empty">⚠️ ${esc(err.message)}</div>`; }));
 
@@ -144,7 +145,7 @@ function startSync(){
 
   unsubs.push(recurringRef.onSnapshot(snap => {
     recurring = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-    renderRecurring(); renderUpcoming(); checkReminders(); if(expensesRef) renderTips();
+    renderRecurring(); renderUpcoming(); renderBudgets(); checkReminders(); if(expensesRef) renderTips();
     processRecurring();
   }, err => { console.error(err); $("recurringList").innerHTML = `<div class="empty">⚠️ ${esc(err.message)}</div>`; }));
 }

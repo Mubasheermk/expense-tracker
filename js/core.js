@@ -35,6 +35,7 @@ let goals = [];
 let recurringRef = null;  // users/{uid}/recurring
 let unsubs = [];
 let budgets = {};         // { Food: 300, _total: 1500, ... }
+let rollover = {};        // budgets that roll over: { Food: "2026-11" } = carrying since that month
 let recurring = [];
 
 /* ---------------- Config ---------------- */
