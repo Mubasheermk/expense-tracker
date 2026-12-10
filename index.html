@@ -35,6 +35,7 @@
       Continue with Google
     </button>
     <div class="login-err" id="loginErr"></div>
+    <nav class="legal-links"><a href="pricing.html">Pricing</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></nav>
   </div>
 </div>
 
@@ -43,6 +44,7 @@
     <h1>💸 <span>Spendly</span> Expense Tracker</h1>
     <div class="hdr-right">
       <button class="theme-btn" id="tipShow" type="button" title="Show today's saving tip" aria-label="Show today's saving tip" hidden>💡</button>
+      <button class="plan-btn" id="planBtn" type="button" hidden>⭐ Upgrade</button>
       <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
       <div class="status"><span class="dot" id="dbDot"></span><span id="dbStatus">Connecting to Firebase…</span></div>
       <div class="user"><img id="userPhoto" alt="" referrerpolicy="no-referrer" /><span id="userName"></span></div>
@@ -254,7 +256,7 @@
       <h2 style="margin:0" data-help="transactions">🧾 Transactions</h2>
       <div class="filters">
         <button type="button" class="mini-btn" id="selectBtn" title="Select several transactions to edit or delete at once">☑ Select</button>
-        <button type="button" class="mini-btn" id="rulesBtn" title="Rules that file transactions into categories automatically">🪄 Rules</button>
+        <button type="button" class="mini-btn" id="rulesBtn" title="Rules that file transactions into categories automatically">🪄 Rules <span class="pro-tag">PRO</span></button>
         <input id="search" placeholder="🔍 Search…" />
         <select id="catFilter"><option value="">All categories</option></select>
         <select id="dateRange" title="Date range">
@@ -271,7 +273,7 @@
         </span>
         <button type="button" class="export-btn import-btn" id="importBtn" title="Import a bank or card statement (CSV or Excel)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-          Import
+          Import <span class="pro-tag">PRO</span>
         </button>
         <div class="export">
           <button type="button" class="export-btn" id="exportBtn" aria-haspopup="true" aria-expanded="false">
@@ -287,7 +289,7 @@
             </select>
             <button type="button" data-fmt="xlsx"><span class="fi" style="background:#1d6f42">X</span> Excel (.xlsx)</button>
             <button type="button" data-fmt="csv"><span class="fi" style="background:#2e86de">C</span> CSV (.csv)</button>
-            <button type="button" data-fmt="pdf"><span class="fi" style="background:#e74c3c">P</span> PDF (.pdf)</button>
+            <button type="button" data-fmt="pdf"><span class="fi" style="background:#e74c3c">P</span> PDF (.pdf) <span class="pro-tag">PRO</span></button>
             <div class="menu-sep"></div>
             <button type="button" id="backupBtn"><span class="fi" style="background:#8854d0">B</span> Full backup (.json)</button>
             <div class="menu-note" id="backupNote"></div>
@@ -322,9 +324,20 @@
     </div>
     <div id="revBody"></div>
     <div class="actions" style="margin-top:16px;justify-content:flex-end;flex-wrap:wrap">
-      <button class="btn btn-ghost" type="button" id="revDownload">🖼️ Download image</button>
+      <button class="btn btn-ghost" type="button" id="revDownload">🖼️ Download image <span class="pro-tag">PRO</span></button>
       <button class="btn btn-primary" type="button" id="revShare" style="width:auto">📤 Share</button>
     </div>
+  </div>
+</div>
+
+<!-- Spendly Pro -->
+<div class="modal" id="proModal" hidden>
+  <div class="modal-card" style="max-width:480px">
+    <div class="card-head">
+      <h2>⭐ Spendly Pro</h2>
+      <button type="button" class="x-btn" id="proClose" aria-label="Close">✕</button>
+    </div>
+    <div id="proBody"></div>
   </div>
 </div>
 
@@ -551,6 +564,7 @@
 <script src="js/render.js"></script>
 <script src="js/export.js"></script>
 <script src="js/review.js"></script>
+<script src="js/billing.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -85,6 +85,10 @@ function flowRange(){
   return [new Date(1990, 0, 1), new Date(2100, 0, 1), "All time"];
 }
 function renderSankey(){
+  if(!isPro()){
+    $("flowSub").textContent = ""; $("flowHint").textContent = "";
+    $("sankey").innerHTML = proLockHTML("flow", "See how your income flows into each category and into savings."); return;
+  }
   const [s0, s1, label] = flowRange();
   const rows = allRecords.filter(e => e._date >= s0 && e._date < s1);
   const flow = buildFlow(rows);

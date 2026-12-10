@@ -164,3 +164,7 @@ $("installBtn").addEventListener("click", async () => {
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 6000);
   }
 });
+
+/* ---------------- Start ---------------- */
+// Listen for sign-in last, after every js/ file has loaded (see onAuthChange in ui.js)
+auth.onAuthStateChanged(onAuthChange);

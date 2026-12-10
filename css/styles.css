@@ -389,3 +389,31 @@ body:not(.signed-out) #login{display:none}
 .rv-hl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .rv-hl li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:var(--surface);font-size:.85rem}
 @media(max-width:600px){.rv-cat{grid-template-columns:100px 1fr 96px}}
+
+/* Spendly Pro (only visible when billing is on) */
+.plan-btn{font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;border:none;padding:8px 13px;border-radius:999px;color:#5a3d00;
+  background:linear-gradient(90deg,#feca57,#ff9f43);box-shadow:0 4px 12px rgba(255,159,67,.35)}
+.plan-btn.is-paid{color:#fff;background:linear-gradient(90deg,#8854d0,#ff4d8d);box-shadow:0 4px 12px rgba(136,84,208,.35)}
+.plan-btn[hidden]{display:none}
+.pro-tag{display:none;font-size:.62rem;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:6px;margin-left:4px;vertical-align:middle;
+  color:#5a3d00;background:linear-gradient(90deg,#feca57,#ff9f43)}
+body.billing-on:not(.is-pro) .pro-tag{display:inline-block}
+.pro-lead{margin:0 0 12px;line-height:1.5}
+.pro-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.pro-list li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--soft)}
+.pro-list li.hit{outline:2px solid #ff9f43;background:rgba(255,159,67,.12)}
+.pro-list b{display:block;font-size:.88rem}
+.pro-list small{color:var(--muted);font-size:.76rem}
+.pf-ic{font-size:1.2rem;width:28px;text-align:center}
+.pro-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pro-plans button{font:inherit;cursor:pointer;border:2px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:12px;text-align:center}
+.pro-plans button.on{border-color:#8854d0;box-shadow:0 0 0 3px rgba(136,84,208,.18)}
+.pro-plans b{display:block;font-size:1.25rem}
+.pro-plans small{color:var(--muted);font-size:.74rem}
+.pro-test{font-size:.78rem;padding:8px 10px;border-radius:10px;background:rgba(46,134,222,.12);margin-bottom:12px}
+.pro-warn{font-size:.82rem;padding:8px 10px;border-radius:10px;background:rgba(231,76,60,.14);margin-bottom:10px}
+#proModal .actions .btn{width:100%}
+.pro-lock{display:grid;justify-items:center;gap:6px;text-align:center;padding:28px 12px;border-radius:14px;background:var(--soft)}
+.pro-lock-ic{font-size:1.8rem}
+.legal-links{margin-top:18px;font-size:.78rem;color:var(--muted)}
+.legal-links a{color:var(--muted)}

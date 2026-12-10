@@ -94,6 +94,15 @@ service cloud.firestore {
       );
     }
 
+    // Pro plan status: written only by the server (Cloud Function using the Admin SDK, which bypasses these rules).
+    // The signed-in user can read their own status but can never change it.
+    match /users/{userId}/billing/{docId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    // billingCustomers/{paddleCustomerId} (server-only lookup) is covered by the rule below: no client access.
+
     // Everything else is locked
     match /{document=**} {
       allow read, write: if false;
