@@ -429,4 +429,67 @@ test.describe("Spendly", () => {
     await expect(page.locator("#proBody")).toContainText("early Spendly user");
     noErrors(errors);
   });
+
+  /* ---------------- Type-it quick entry ---------------- */
+  test("type-it parser reads amount, date, category, payment, type and tags", async ({ page }) => {
+    const errors = await openApp(page);
+    const r = await page.evaluate(() => {
+      const now = new Date(2026, 10, 18);   // Wed Nov 18 2026
+      const p = t => { const x = parseQuick(t, now); return [x.ok, x.amount, x.title, x.category, x.date, x.type, x.payment, x.tags.join(",")]; };
+      return {
+        a: p("12.50 coffee starbucks yesterday"),
+        b: p("+2500 salary"),
+        c: p("45 gas cash 11/3 #roadtrip #Fun"),
+        d: p("dinner at Joe's $64.20 last friday by card"),
+        e: p("uber 18 3 days ago"),
+        f: p("1,250 rent nov 1"),
+        g: p("netflix 15.49 on dec 20"),
+        h: p("refund amazon 30"),
+        i: p("lunch"),
+        j: p("9.99 Entertainment movie 2026-11-02"),
+        k: p("groceries 82 venmo monday")
+      };
+    });
+    expect(r.a).toEqual([true, 12.5, "Coffee starbucks", "Food", "2026-11-17", "expense", null, ""]);
+    expect(r.b).toEqual([true, 2500, "Salary", "Salary", "2026-11-18", "income", null, ""]);
+    expect(r.c).toEqual([true, 45, "Gas", "Transport", "2026-11-03", "expense", "Cash", "roadtrip,fun"]);
+    expect(r.d).toEqual([true, 64.2, "Dinner at Joe's", "Food", "2026-11-13", "expense", "Card", ""]);
+    expect(r.e).toEqual([true, 18, "Uber", "Transport", "2026-11-15", "expense", null, ""]);
+    expect(r.f).toEqual([true, 1250, "Rent", "Bills", "2026-11-01", "expense", null, ""]);
+    expect(r.g.slice(0, 5)).toEqual([true, 15.49, "Netflix", "Entertainment", "2025-12-20"]);   // a future month means last year
+    expect(r.h.slice(0, 6)).toEqual([true, 30, "Refund amazon", "Refunds", "2026-11-18", "income"]);
+    expect(r.i[0]).toBe(false);
+    expect(r.j.slice(0, 5)).toEqual([true, 9.99, "Movie", "Entertainment", "2026-11-02"]);
+    expect(r.k.slice(0, 7)).toEqual([true, 82, "Groceries", "Food", "2026-11-16", "expense", "Mobile Pay"]);
+    noErrors(errors);
+  });
+
+  test("type-it box adds a transaction on Enter, and shortcuts work @phone", async ({ page }) => {
+    const errors = await openApp(page);
+    await page.fill("#qText", "7.25 latte cafe yesterday #treat");
+    await expect(page.locator("#qPreview")).toContainText("$7.25");
+    await expect(page.locator("#qPreview")).toContainText("Food");
+    await page.press("#qText", "Enter");
+    await sawToast(page, "Expense added");
+    const yday = key(daysAgo(1));
+    await expect.poll(async () => Object.values(await store(page)).some(d => d.title === "Latte cafe" && d.amount === 7.25 && d.date === yday && d.category === "Food" && (d.tags || []).includes("treat"))).toBe(true);
+    await expect(page.locator("#qText")).toHaveValue("");
+    // +amount → income
+    await page.fill("#qText", "+300 freelance");
+    await page.press("#qText", "Enter");
+    await sawToast(page, "Income added");
+    // Shortcuts (not while typing)
+    await page.locator("body").click({ position:{ x:5, y:5 } });
+    await page.keyboard.press("/");
+    await expect(page.locator("#search")).toBeFocused();
+    await page.locator("body").click({ position:{ x:5, y:5 } });
+    await page.keyboard.press("n");
+    await expect(page.locator("#qText")).toBeFocused();
+    await page.locator("body").click({ position:{ x:5, y:5 } });
+    await page.keyboard.press("?");
+    await expect(page.locator("#kbdHelp")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#kbdHelp")).toBeHidden();
+    noErrors(errors);
+  });
 });

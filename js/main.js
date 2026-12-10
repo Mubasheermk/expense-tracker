@@ -24,6 +24,8 @@ renderCharts();
 /* ---------------- Help tips ---------------- */
 const HELP = {
   add: ["Add a transaction", "Record what you spend or earn.", [
+    "Fastest: type it in the <i>⚡ box</i>, e.g. <i>12.50 coffee yesterday</i> or <i>+2500 salary</i>, and press Enter. Spendly works out the amount, category, date, payment and #tags",
+    "Shortcuts: <i>N</i> new · <i>/</i> search · <i>E</i> expense/income · <i>?</i> all shortcuts",
     "Switch <i>💸 Expense / 💵 Income</i> at the top right",
     "Add a note with <i>#tags</i> (e.g. #vacation) to group related items",
     "Set <i>Repeat</i> for rent, bills or paychecks — they'll be added automatically",

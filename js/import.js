@@ -8,7 +8,7 @@ const AUTO_CATS = [
   [/uber|lyft|shell|exxon|chevron|bp |sunoco|wawa|sheetz|\bgas\b|fuel|parking|\btolls?\b|metro|transit|amtrak|e-?zpass/i, "Transport"],
   [/\bcvs\b|walgreens|rite aid|pharmacy|clinic|hospital|dental|doctor|medical|health|gym|fitness/i, "Health"],
   [/netflix|spotify|hulu|disney|hbo|max\b|youtube|apple\.com\/bill|cinema|theat|amc |steam|playstation|xbox|ticketmaster/i, "Entertainment"],
-  [/starbucks|coffee|cafe|restaurant|grill|pizza|burger|mcdonald|chipotle|taco|sushi|doordash|grubhub|ubereats|uber eats|kitchen|bakery|whole foods|trader joe|safeway|kroger|giant|harris teeter|aldi|lidl|wegmans|costco|grocery|market/i, "Food"],
+  [/starbucks|coffee|cafe|latte|breakfast|brunch|lunch|dinner|snacks?|meal|restaurant|grill|pizza|burger|mcdonald|chipotle|taco|sushi|doordash|grubhub|ubereats|uber eats|kitchen|bakery|whole foods|trader joe|safeway|kroger|giant|harris teeter|aldi|lidl|wegmans|costco|grocery|groceries|market/i, "Food"],
   [/amazon|amzn|\btarget\b|walmart|best buy|ebay|etsy|ikea|home depot|lowe'?s|\bmacy'?s\b|nordstrom|old navy|tj ?maxx|marshalls|\bshop/i, "Shopping"],
   [/comcast|xfinity|verizon|at&t|t-mobile|dominion|electric|energy|water|sewer|utility|insurance|geico|state farm|\brent\b|mortgage|internet|phone/i, "Bills"],
   [/airline|airlines|delta|united|american air|southwest|jetblue|hotel|marriott|hilton|hyatt|airbnb|expedia|booking\.com|travel/i, "Travel"],
