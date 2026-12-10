@@ -10,14 +10,15 @@ const fromPlain = v => v && v.__ts ? firebase.firestore.Timestamp.fromDate(new D
   : Array.isArray(v) ? v.map(fromPlain) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fromPlain(x)])) : v;
 
 async function makeBackup(){
-  const [ex, rec, gl, bud, cat, rul] = await Promise.all([expensesRef.get(), recurringRef.get(), goalsRef.get(), budgetRef.get(), catsRef.get(),
-    expensesRef.parent.collection("settings").doc("rules").get().catch(() => null)]);
+  const [ex, rec, gl, bud, cat, rul, vw] = await Promise.all([expensesRef.get(), recurringRef.get(), goalsRef.get(), budgetRef.get(), catsRef.get(),
+    expensesRef.parent.collection("settings").doc("rules").get().catch(() => null),
+    expensesRef.parent.collection("settings").doc("views").get().catch(() => null)]);
   const docs = snap => snap.docs.map(d => ({ id:d.id, ...toPlain(d.data()) }));
   return { app:"spendly", version:1, exportedAt:new Date().toISOString(),
     counts:{ transactions:ex.size, recurring:rec.size, goals:gl.size },
     data:{ expenses:docs(ex), recurring:docs(rec), goals:docs(gl),
       settings:{ budgets: bud.exists ? toPlain(bud.data()) : null, categories: cat.exists ? toPlain(cat.data()) : null,
-        rules: rul && rul.exists ? toPlain(rul.data()) : null } } };
+        rules: rul && rul.exists ? toPlain(rul.data()) : null, views: vw && vw.exists ? toPlain(vw.data()) : null } } };
 }
 function updateBackupNote(){
   let t = null; try{ t = localStorage.getItem(BACKUP_KEY); }catch(e){}
@@ -74,7 +75,8 @@ $("rstGo").addEventListener("click", async () => {
     let failed = 0;
     // Settings are written one by one so a single rejected document can't fail a whole batch
     const st = b.data.settings || {};
-    const settingsRefs = { budgets:budgetRef, categories:catsRef, rules:expensesRef.parent.collection("settings").doc("rules") };
+    const settingsRefs = { budgets:budgetRef, categories:catsRef, rules:expensesRef.parent.collection("settings").doc("rules"),
+      views:expensesRef.parent.collection("settings").doc("views") };
     for(const [k, ref] of Object.entries(settingsRefs)) if(st[k]) await ref.set(fromPlain(st[k])).catch(err => { console.error(k, err); failed++; });
     for(let i = 0; i < ops.length; i += 400){
       const batch = db.batch();

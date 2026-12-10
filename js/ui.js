@@ -74,7 +74,7 @@ function onAuthChange(user){
   unsubs.forEach(u => u()); unsubs = [];
   allRecords = []; expenses = []; incomes = []; budgets = {}; rollover = {}; recurring = []; setFormType("expense"); resetForm();
   if(!user){
-    expensesRef = budgetRef = recurringRef = catsRef = goalsRef = rulesRef = null; goals = []; userRules = []; setCategories([]); exitSelect();
+    expensesRef = budgetRef = recurringRef = catsRef = goalsRef = rulesRef = viewsRef = null; savedViews = []; renderViews(); goals = []; userRules = []; setCategories([]); exitSelect();
     document.body.classList.add("signed-out");
     stopBilling(); refreshPlanUI();
     return;
@@ -91,6 +91,7 @@ function onAuthChange(user){
   catsRef      = userRef.collection("settings").doc("categories");
   goalsRef     = userRef.collection("goals");
   rulesRef     = userRef.collection("settings").doc("rules");
+  viewsRef     = userRef.collection("settings").doc("views");
   recurringRef = userRef.collection("recurring");
   startSync();
   startBilling(user);
@@ -126,6 +127,11 @@ function startSync(){
     rollover = (snap.exists && snap.data().rollover) || {};
     renderBudgets();
   }, err => { console.error(err); $("budgetList").innerHTML = `<div class="empty">⚠️ ${esc(err.message)}</div>`; }));
+
+  unsubs.push(viewsRef.onSnapshot(snap => {
+    savedViews = (snap.exists && snap.data().views) || [];
+    renderViews();
+  }, err => console.error(err)));
 
   unsubs.push(rulesRef.onSnapshot(snap => {
     userRules = (snap.exists && snap.data().rules) || [];

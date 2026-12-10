@@ -86,12 +86,20 @@ service cloud.firestore {
         && d.rules is list && d.rules.size() <= 50;
     }
 
+    // Saved Transactions filters: up to 20 named views
+    function validViews() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['views','updatedAt'])
+        && d.views is list && d.views.size() <= 20;
+    }
+
     match /users/{userId}/settings/{docId} {
       allow read: if isOwner(userId);
       allow write: if isOwner(userId) && (
         (docId == 'budgets' && validBudgets()) ||
         (docId == 'categories' && validCategories()) ||
-        (docId == 'rules' && validRules())
+        (docId == 'rules' && validRules()) ||
+        (docId == 'views' && validViews())
       );
     }
 
