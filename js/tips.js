@@ -98,7 +98,8 @@ function personalTips(){
   if(behind) out.push(["🏁", `<b>${esc(behind.g.name)}</b> is behind schedule. ${behind.st.note.split(" · ")[0].replace("needed", "would get it back on track")}.`]);
   // No-spend days
   const spendDays = new Set(cur.filter(e => !e.recurringId).map(e => e.date)).size, noSpend = day - spendDays;
-  if(day >= 10 && noSpend >= 3) out.push(["🗓️", `You've had <b>${noSpend} no-spend days</b> so far this month. Try for ${noSpend + 2} by the end of ${MONTHS[m]} — check the 📅 Calendar to see them.`]);
+  // Skip for accounts with no expenses at all: every day would look like a no-spend day
+  if(expenses.length && day >= 10 && noSpend >= 3) out.push(["🗓️", `You've had <b>${noSpend} no-spend days</b> so far this month. Try for ${noSpend + 2} by the end of ${MONTHS[m]} — check the 📅 Calendar to see them.`]);
   return out;
 }
 function buildTips(){
