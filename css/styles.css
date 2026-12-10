@@ -430,3 +430,15 @@ kbd{font:inherit;font-size:.75em;font-weight:700;padding:1px 6px;border-radius:6
 .kbd-help{position:fixed;right:16px;bottom:16px;z-index:70;background:var(--surface);color:var(--text);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:grid;gap:6px;font-size:.85rem;max-width:calc(100vw - 32px)}
 .kbd-help[hidden]{display:none}
 .kbd-help kbd{min-width:34px;display:inline-block;text-align:center;margin-right:6px}
+
+/* Budget rollover + safe to spend */
+.ro-toggle{display:flex;align-items:center;gap:6px;font-size:.74rem;font-weight:500;color:var(--muted);margin-top:4px;cursor:pointer}
+.ro-toggle input{width:auto;margin:0}
+.ro-note{font-weight:600;margin-left:6px}
+.safe{border-radius:14px;padding:12px 14px;margin-bottom:14px;background:rgba(29,209,161,.12);border:1.5px solid rgba(29,209,161,.35)}
+.safe.warn{background:rgba(255,159,67,.12);border-color:rgba(255,159,67,.4)}
+.safe.over{background:rgba(231,76,60,.10);border-color:rgba(231,76,60,.35)}
+.safe.muted-safe{background:var(--soft);border-color:var(--border);font-size:.82rem;color:var(--muted)}
+.safe-l{font-size:.78rem;font-weight:600;color:var(--muted)}
+.safe-v{font-size:1.6rem;font-weight:800;line-height:1.2}
+.safe-s{font-size:.78rem;color:var(--muted)}

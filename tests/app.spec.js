@@ -492,4 +492,42 @@ test.describe("Spendly", () => {
     await expect(page.locator("#kbdHelp")).toBeHidden();
     noErrors(errors);
   });
+
+  /* ---------------- Budget rollover + safe to spend ---------------- */
+  test("budget rollover carries unspent money forward and is saved from the dialog", async ({ page }) => {
+    const errors = await openApp(page);
+    const mk = off => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + off); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+    // Food $300/month, rolling over since 2 months ago: last month spent $120 (→ +180), the month before nothing (→ +300)
+    await page.evaluate(since => { window.__store["users/u1/settings/budgets"] = { limits:{ _total:900, Food:300 }, rollover:{ Food: since } }; window.__emit(); }, mk(-2));
+    const food = page.locator(".bud", { hasText:"Food" });
+    await expect(food).toContainText("↪ +$480.00 rolled over");
+    await expect(food).toContainText("of $780.00");
+    // Turn rollover on for the total in the dialog; Food keeps its original start month
+    await page.click("#editBudgetsBtn");
+    await expect(page.locator('input[data-ro="Food"]')).toBeChecked();
+    await page.check('input[data-ro="_total"]');
+    await page.click('#budgetForm button[type="submit"]');
+    await expect.poll(async () => (await store(page))["users/u1/settings/budgets"].rollover).toEqual({ Food: mk(-2), _total: mk(0) });
+    noErrors(errors);
+  });
+
+  test("safe to spend today divides what's left after bills by the days left @phone", async ({ page }) => {
+    const errors = await openApp(page);
+    // Seed data is over the $900 total budget (rent), so nothing is safe to spend
+    await expect(page.locator(".safe")).toContainText("Safe to spend today");
+    await expect(page.locator(".safe .safe-v")).toHaveText("$0.00");
+    // A big budget: the number on screen matches the formula
+    await page.evaluate(() => { window.__store["users/u1/settings/budgets"] = { limits:{ _total:20000 } }; window.__emit(); });
+    await expect(page.locator(".safe.ok, .safe.warn")).toBeVisible();
+    const expected = await page.evaluate(() => {
+      const s = safeToSpend(), today = new Date(), dl = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate() + 1;
+      const ok = Math.abs(s.daily - (20000 - (s.spent - s.spentToday) - s.bills) / dl) < 0.005 && s.daysLeft === dl;
+      return ok ? fmt(s.daily) : "formula mismatch";
+    });
+    await expect(page.locator(".safe .safe-v")).toHaveText(expected);
+    // No budget and no income: a hint instead
+    await page.evaluate(() => { delete window.__store["users/u1/settings/budgets"]; window.__emit(); });
+    await expect(page.locator(".safe.muted-safe")).toContainText("total monthly budget");
+    noErrors(errors);
+  });
 });

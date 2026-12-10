@@ -34,7 +34,8 @@ const HELP = {
   budgets: ["Monthly budgets", "Spending limits for each category, plus an optional overall total.", [
     "Bars turn <i>yellow at 80%</i> and <i>red</i> when you go over",
     "Click <i>Edit budgets</i> to set limits — leave a box blank for no limit",
-    "Budgets reset at the start of every month"]],
+    "Budgets reset at the start of every month, unless you tick <i>Roll over</i>: then what's left (or overspent) carries into the next month (↪ shows the amount)",
+    "<i>Safe to spend today</i> = your total budget (or this month's income) minus what you've spent and the bills still due, divided by the days left"]],
   recurring: ["Recurring items", "Expenses or income that repeat weekly, monthly or yearly.", [
     "Added automatically when you open the app — missed dates are filled in",
     "⏸️ pauses it (no catch-up when you resume)",
